@@ -1,6 +1,9 @@
 // Import packages, initialize an express app, and define the port you will use
+const express = require('express');
+const { body, validationResult } = require('express-validator');
 
-
+const app = express();
+const port = 4000;
 
 // Data for the server
 const menuItems = [
@@ -61,3 +64,75 @@ const menuItems = [
 ];
 
 // Define routes and implement middleware here
+app.use(express.json());
+
+app.get('/api/menu', (req, res) => {
+  res.json(menuItems);
+});
+
+app.get('/api/menu/:id', (req, res) => {
+  const itemId = parseInt(req.params.id);
+  const item = menuItems.find(t => t.id === itemId);
+
+  if (item) {
+    res.json(item);
+  } else {
+    res.status(404).json({ error: 'Menu item not found' });
+  }
+});
+
+app.post('/api/menu', (req, res) => {
+  const { name, description, price, category, ingredients, available } = req.body;
+
+  const newItem = {
+    id: menuItems.length + 1,
+    name,
+    description,
+    price,
+    category,
+    ingredients,
+    available
+  };
+
+  menuItems.push(newItem);
+  res.status(201).json(newItem);
+});
+
+app.put('/api/menu/:id', (req, res) => {
+  const itemId = parseInt(req.params.id);
+  const {name, description, price, category, ingredients, available } = req.body;
+
+  const itemIndex = menuItems.findIndex(t => t.id === itemId);
+
+  if (itemIndex === -1) {
+    return res.status(404).json({ error: "Menu item not found" });
+  }
+
+  menuItems[itemIndex] = {
+    id: itemId,
+    name,
+    description,
+    price,
+    category,
+    ingredients,
+    available
+  };
+
+  res.json(menuItems[itemIndex]);
+});
+
+app.delete('/api/menu/:id', (req, res) => {
+  const itemId = parseInt(req.params.id);
+  const itemIndex = menuItems.findIndex(t => t.id === itemId);
+
+  if (itemIndex === -1) {
+    return res.status(404).json({ error: "Menu item not found" });
+  }
+
+  const deletedItem = menuItems.splice(itemIndex, 1)[0];
+  res.json({ message: 'Menu item deleted', item: deletedItem });
+});
+
+app.listen(port, () => {
+  console.log(`Menu API running at https:/localhost${port}`);
+})
