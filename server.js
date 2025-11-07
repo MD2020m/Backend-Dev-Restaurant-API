@@ -64,7 +64,21 @@ const menuItems = [
 ];
 
 // Define routes and implement middleware here
+
+const requestLogger = (req, res, next) => {
+  const timeStamp = new Date().toISOString();
+  console.log(`[${timeStamp}] ${req.method} ${req.originalUrl}`);
+
+  // Log request body for POST and PUT requests
+  if (req.method === "POST" || req.method === "PUT") {
+    console.log('Request Body:', JSON.stringify(req.body, null, 2));
+  }
+
+  next();
+}
+
 app.use(express.json());
+app.use(requestLogger);
 
 app.get('/api/menu', (req, res) => {
   res.json(menuItems);
