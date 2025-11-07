@@ -89,7 +89,7 @@ const menuValidation = [
     .withMessage("Price must be a numeric value greater than zero"),
   body('category')
     .isIn(["appetizer", "entree", "dessert", "beverage"])
-    .withMessage("Category must be 'appetizer', 'entree', 'desert', or 'beverage'"),
+    .withMessage("Category must be 'appetizer', 'entree', 'dessert', or 'beverage'"),
   body('ingredients')
     .isArray({ min: 1 })
     .withMessage("Ingredients must be an array with at least one element"),
@@ -108,11 +108,12 @@ const handleValidationErrors = (req, res, next) => {
       error: 'Validation failed',
       messages: errorMessages
     });
+
   }
 
-  // Set default value for completed if not provided
-  if (req.body.completed === undefined) {
-    req.body.completed = false;
+  // Set default value for available if not provided
+  if (req.body.available === undefined) {
+    req.body.available = false;
   }
 
   next();
