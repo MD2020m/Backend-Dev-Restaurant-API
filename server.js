@@ -77,6 +77,47 @@ const requestLogger = (req, res, next) => {
   next();
 }
 
+const menuValidation = [
+  body('name')
+    .isLength({ min: 5 })
+    .withMessage("Name must be at least 5 characters long"),
+  body('description')
+    .isLength({ min: 10 })
+    .withMessage("Description must be at least 10 characters long"),
+  body('price')
+    .isFloat({ gt: 0 })
+    .withMessage("Price must be a numeric value greater than zero"),
+  body('category')
+    .isIn(["appetizer", "entree", "dessert", "beverage"])
+    .withMessage("Category must be 'appetizer', 'entree', 'desert', or 'beverage'"),
+  body('ingredients')
+    .isArray({ min: 1 })
+    .withMessage("Ingredients must be an array with at least one element"),
+  body('available')
+    .optional()
+    .isBoolean()
+    .withMessage('Available must be true or false')
+];
+
+const handleValidationErrors = (req, res, next) => {
+  const errors = validationResult(req);
+  if (!errors.isEmpty()) {
+    const errorMessages = errors.array().map(error => error.msg);
+
+    return res.status(400).json({
+      error: 'Validation failed',
+      messages: errorMessages
+    });
+  }
+
+  // Set default value for completed if not provided
+  if (req.body.completed === undefined) {
+    req.body.completed = false;
+  }
+
+  next();
+}
+
 app.use(express.json());
 app.use(requestLogger);
 
@@ -95,7 +136,7 @@ app.get('/api/menu/:id', (req, res) => {
   }
 });
 
-app.post('/api/menu', (req, res) => {
+app.post('/api/menu', menuValidation, handleValidationErrors, (req, res) => {
   const { name, description, price, category, ingredients, available } = req.body;
 
   const newItem = {
@@ -112,7 +153,7 @@ app.post('/api/menu', (req, res) => {
   res.status(201).json(newItem);
 });
 
-app.put('/api/menu/:id', (req, res) => {
+app.put('/api/menu/:id', menuValidation, handleValidationErrors, (req, res) => {
   const itemId = parseInt(req.params.id);
   const {name, description, price, category, ingredients, available } = req.body;
 
